@@ -10,10 +10,16 @@ import type { Gender } from "./QuestionForm";
 interface ResultScreenProps {
   name: string;
   gender: Gender;
+  birthDate: string;
   lifePathNumber: number;
   zodiacKey: ZodiacKey;
   selectedJewelry: JewelryKey[];
   onRestart: () => void;
+}
+
+function formatBirthDate(birthDate: string): string {
+  const [year, month, day] = birthDate.split("-");
+  return `${day}.${month}.${year}`;
 }
 
 const genderLabels: Record<Exclude<Gender, "">, string> = {
@@ -39,6 +45,7 @@ function StoneChips({ stones }: { stones: string[] }) {
 export default function ResultScreen({
   name,
   gender,
+  birthDate,
   lifePathNumber,
   zodiacKey,
   selectedJewelry,
@@ -78,6 +85,9 @@ export default function ResultScreen({
       <div className="space-y-1 text-center">
         <p className="text-sm text-white/60">
           {name ? `${name}, вот ваши камни` : "Вот ваши камни"}
+        </p>
+        <p className="text-xs text-white/40">
+          По дате рождения {formatBirthDate(birthDate)}
         </p>
       </div>
 

@@ -33,6 +33,7 @@ export default function Home() {
           <ResultScreen
             name={answers.name}
             gender={answers.gender}
+            birthDate={answers.birthDate}
             lifePathNumber={calculateLifePathNumber(answers.birthDate)}
             zodiacKey={calculateZodiacSign(answers.birthDate)}
             selectedJewelry={answers.jewelry}
