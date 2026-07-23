@@ -32,6 +32,7 @@ export default function Home() {
         {step === "result" && answers && (
           <ResultScreen
             name={answers.name}
+            gender={answers.gender}
             lifePathNumber={calculateLifePathNumber(answers.birthDate)}
             zodiacKey={calculateZodiacSign(answers.birthDate)}
             selectedJewelry={answers.jewelry}

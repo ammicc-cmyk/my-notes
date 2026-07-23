@@ -5,14 +5,21 @@ import {
   type JewelryKey,
 } from "@/lib/stones";
 import type { ZodiacKey } from "@/lib/numerology";
+import type { Gender } from "./QuestionForm";
 
 interface ResultScreenProps {
   name: string;
+  gender: Gender;
   lifePathNumber: number;
   zodiacKey: ZodiacKey;
   selectedJewelry: JewelryKey[];
   onRestart: () => void;
 }
+
+const genderLabels: Record<Exclude<Gender, "">, string> = {
+  female: "Женский",
+  male: "Мужской",
+};
 
 function StoneChips({ stones }: { stones: string[] }) {
   return (
@@ -31,6 +38,7 @@ function StoneChips({ stones }: { stones: string[] }) {
 
 export default function ResultScreen({
   name,
+  gender,
   lifePathNumber,
   zodiacKey,
   selectedJewelry,
@@ -39,6 +47,31 @@ export default function ResultScreen({
   const lifePath = lifePathProfiles[lifePathNumber];
   const zodiac = zodiacProfiles[zodiacKey];
   const allStones = Array.from(new Set([...lifePath.stones, ...zodiac.stones]));
+  const primaryStone = allStones[0];
+
+  const selectedJewelryOptions = jewelryOptions.filter((option) =>
+    selectedJewelry.includes(option.key)
+  );
+
+  const orderSubject = `Заказ камней${name ? ` — ${name}` : ""}`;
+  const orderBody = [
+    name && `Имя: ${name}`,
+    gender && `Пол: ${genderLabels[gender]}`,
+    `Число жизненного пути: ${lifePathNumber} (${lifePath.title})`,
+    `Рекомендованные камни: ${lifePath.stones.join(", ")}`,
+    `Знак зодиака: ${zodiac.name} (${zodiac.stones.join(", ")})`,
+    "",
+    "Хочу заказать:",
+    ...selectedJewelryOptions.map(
+      (option) => `— ${option.label}: ${primaryStone}`
+    ),
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const orderHref = `mailto:?subject=${encodeURIComponent(
+    orderSubject
+  )}&body=${encodeURIComponent(orderBody)}`;
 
   return (
     <div className="flex flex-1 flex-col gap-6 px-6 pb-10 pt-8">
@@ -92,32 +125,34 @@ export default function ResultScreen({
         <h3 className="text-base font-semibold text-white">
           Рекомендации для украшений
         </h3>
-        {jewelryOptions
-          .filter((option) => selectedJewelry.includes(option.key))
-          .map((option) => {
-            const stone = allStones[0];
-            return (
-              <div
-                key={option.key}
-                className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"
-              >
-                <span className="text-xl">{option.emoji}</span>
-                <div>
-                  <p className="text-sm font-semibold text-white">
-                    {option.label}: {stone}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-white/60">
-                    {option.advice}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+        {selectedJewelryOptions.map((option) => (
+          <div
+            key={option.key}
+            className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"
+          >
+            <span className="text-xl">{option.emoji}</span>
+            <div>
+              <p className="text-sm font-semibold text-white">
+                {option.label}: {primaryStone}
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed text-white/60">
+                {option.advice}
+              </p>
+            </div>
+          </div>
+        ))}
       </div>
+
+      <a
+        href={orderHref}
+        className="mt-2 w-full rounded-2xl bg-white py-4 text-center text-base font-semibold text-purple-950 shadow-lg shadow-black/20 transition active:scale-[0.98]"
+      >
+        Заказать
+      </a>
 
       <button
         onClick={onRestart}
-        className="mt-2 w-full rounded-2xl border border-white/20 py-4 text-base font-semibold text-white transition active:scale-[0.98]"
+        className="w-full rounded-2xl border border-white/20 py-4 text-base font-semibold text-white transition active:scale-[0.98]"
       >
         Начать заново
       </button>

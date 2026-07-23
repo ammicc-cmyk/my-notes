@@ -3,8 +3,11 @@
 import { useState } from "react";
 import { jewelryOptions, type JewelryKey } from "@/lib/stones";
 
+export type Gender = "female" | "male" | "";
+
 export interface QuestionFormData {
   name: string;
+  gender: Gender;
   birthDate: string;
   jewelry: JewelryKey[];
 }
@@ -15,8 +18,14 @@ interface QuestionFormProps {
 
 const today = new Date().toISOString().split("T")[0];
 
+const genderOptions: { key: Gender; label: string }[] = [
+  { key: "female", label: "Женский" },
+  { key: "male", label: "Мужской" },
+];
+
 export default function QuestionForm({ onSubmit }: QuestionFormProps) {
   const [name, setName] = useState("");
+  const [gender, setGender] = useState<Gender>("");
   const [birthDate, setBirthDate] = useState("");
   const [jewelry, setJewelry] = useState<JewelryKey[]>([]);
   const [error, setError] = useState("");
@@ -35,6 +44,7 @@ export default function QuestionForm({ onSubmit }: QuestionFormProps) {
     }
     onSubmit({
       name: name.trim(),
+      gender,
       birthDate,
       jewelry: jewelry.length ? jewelry : jewelryOptions.map((j) => j.key),
     });
@@ -65,6 +75,29 @@ export default function QuestionForm({ onSubmit }: QuestionFormProps) {
             className="w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-base text-white placeholder:text-white/30 outline-none focus:border-white/40"
           />
         </label>
+
+        <div className="space-y-2">
+          <span className="text-sm font-medium text-white/80">Пол</span>
+          <div className="grid grid-cols-2 gap-2.5">
+            {genderOptions.map((option) => {
+              const active = gender === option.key;
+              return (
+                <button
+                  type="button"
+                  key={option.key}
+                  onClick={() => setGender(option.key)}
+                  className={`rounded-2xl border px-3.5 py-3 text-sm font-medium transition ${
+                    active
+                      ? "border-white/80 bg-white/90 text-purple-950"
+                      : "border-white/15 bg-white/5 text-white/80"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <label className="block space-y-2">
           <span className="text-sm font-medium text-white/80">
