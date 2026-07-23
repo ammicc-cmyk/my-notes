@@ -1,0 +1,126 @@
+import {
+  jewelryOptions,
+  lifePathProfiles,
+  zodiacProfiles,
+  type JewelryKey,
+} from "@/lib/stones";
+import type { ZodiacKey } from "@/lib/numerology";
+
+interface ResultScreenProps {
+  name: string;
+  lifePathNumber: number;
+  zodiacKey: ZodiacKey;
+  selectedJewelry: JewelryKey[];
+  onRestart: () => void;
+}
+
+function StoneChips({ stones }: { stones: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {stones.map((stone) => (
+        <span
+          key={stone}
+          className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-sm font-medium text-white"
+        >
+          {stone}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export default function ResultScreen({
+  name,
+  lifePathNumber,
+  zodiacKey,
+  selectedJewelry,
+  onRestart,
+}: ResultScreenProps) {
+  const lifePath = lifePathProfiles[lifePathNumber];
+  const zodiac = zodiacProfiles[zodiacKey];
+  const allStones = Array.from(new Set([...lifePath.stones, ...zodiac.stones]));
+
+  return (
+    <div className="flex flex-1 flex-col gap-6 px-6 pb-10 pt-8">
+      <div className="space-y-1 text-center">
+        <p className="text-sm text-white/60">
+          {name ? `${name}, вот ваши камни` : "Вот ваши камни"}
+        </p>
+      </div>
+
+      <div
+        className={`rounded-3xl bg-gradient-to-br ${lifePath.gradient} p-6 shadow-xl shadow-black/30`}
+      >
+        <div className="flex items-center gap-4">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-black/25 text-3xl font-bold text-white">
+            {lifePathNumber}
+          </div>
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-white/70">
+              Число жизненного пути
+            </p>
+            <p className="text-lg font-semibold text-white">{lifePath.title}</p>
+          </div>
+        </div>
+        <p className="mt-4 text-sm leading-relaxed text-white/90">
+          {lifePath.description}
+        </p>
+        <div className="mt-4">
+          <StoneChips stones={lifePath.stones} />
+        </div>
+      </div>
+
+      <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
+        <div className="flex items-center gap-3">
+          <span className="text-2xl">{zodiac.emoji}</span>
+          <div>
+            <p className="text-base font-semibold text-white">
+              {zodiac.name}
+            </p>
+            <p className="text-xs text-white/50">{zodiac.dates}</p>
+          </div>
+        </div>
+        <p className="mt-3 text-sm text-white/70">
+          Дополняющие камни по знаку зодиака:
+        </p>
+        <div className="mt-2">
+          <StoneChips stones={zodiac.stones} />
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="text-base font-semibold text-white">
+          Рекомендации для украшений
+        </h3>
+        {jewelryOptions
+          .filter((option) => selectedJewelry.includes(option.key))
+          .map((option) => {
+            const stone = allStones[0];
+            return (
+              <div
+                key={option.key}
+                className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"
+              >
+                <span className="text-xl">{option.emoji}</span>
+                <div>
+                  <p className="text-sm font-semibold text-white">
+                    {option.label}: {stone}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-white/60">
+                    {option.advice}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+      </div>
+
+      <button
+        onClick={onRestart}
+        className="mt-2 w-full rounded-2xl border border-white/20 py-4 text-base font-semibold text-white transition active:scale-[0.98]"
+      >
+        Начать заново
+      </button>
+    </div>
+  );
+}
