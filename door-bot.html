@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ДверьБот — заказ межкомнатных дверей для соц. проектов</title>
+<meta name="description" content="Прототип телеграм-бота: сбор требований и формирование ТЗ на поставку межкомнатных дверей для социальных объектов">
+<style>
+  :root{
+    --bg:#eef1f5;
+    --surface:#ffffff;
+    --surface-2:#f7f8fa;
+    --border:#dde3ea;
+    --text:#172033;
+    --text-muted:#5b6472;
+    --accent:#256d6a;
+    --accent-ink:#ffffff;
+    --accent-soft:#e2efee;
+    --warm:#b5732e;
+    --warm-soft:#f5e9db;
+    --bubble-user:#256d6a;
+    --bubble-user-text:#ffffff;
+    --bubble-bot:#ffffff;
+    --shadow: 0 1px 2px rgba(23,32,51,0.06), 0 4px 14px rgba(23,32,51,0.05);
+    --radius: 16px;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1720;
+    --surface:#16202b;
+    --surface-2:#1b2631;
+    --border:#28333f;
+    --text:#e7ecf2;
+    --text-muted:#8d9aa9;
+    --accent:#4fb6ae;
+    --accent-ink:#0b1a19;
+    --accent-soft:#16302e;
+    --warm:#e0a25c;
+    --warm-soft:#2b2013;
+    --bubble-user:#2f7f79;
+    --bubble-user-text:#ffffff;
+    --bubble-bot:#1b2631;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 18px rgba(0,0,0,0.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0f1720;
+      --surface:#16202b;
+      --surface-2:#1b2631;
+      --border:#28333f;
+      --text:#e7ecf2;
+      --text-muted:#8d9aa9;
+      --accent:#4fb6ae;
+      --accent-ink:#0b1a19;
+      --accent-soft:#16302e;
+      --warm:#e0a25c;
+      --warm-soft:#2b2013;
+      --bubble-user:#2f7f79;
+      --bubble-user-text:#ffffff;
+      --bubble-bot:#1b2631;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 18px rgba(0,0,0,0.35);
+    }
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 500px at 50% -10%, var(--accent-soft), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    display:flex;
+    justify-content:center;
+    min-height:100%;
+    padding:24px 16px;
+  }
+
+  .app{
+    width:100%;
+    max-width:480px;
+    display:flex;
+    flex-direction:column;
+    height:min(860px, calc(100vh - 48px));
+    background:var(--surface);
+    border-radius:24px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    border:1px solid var(--border);
+  }
+
+  /* Header */
+  .header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 16px;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+  }
+  .avatar{
+    width:40px;height:40px;border-radius:50%;
+    background:linear-gradient(155deg, var(--accent), #163f3d);
+    display:flex;align-items:center;justify-content:center;
+    font-size:19px;flex-shrink:0;
+  }
+  .header-meta{display:flex;flex-direction:column;line-height:1.25;min-width:0;}
+  .header-title{font-weight:650;font-size:15px;letter-spacing:-0.01em;}
+  .header-sub{font-size:12.5px;color:var(--accent);}
+  .header-actions{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .theme-toggle{
+    border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);
+    width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .theme-toggle:hover{color:var(--text);}
+
+  .progress-track{height:3px;background:var(--border);flex-shrink:0;}
+  .progress-fill{height:100%;background:linear-gradient(90deg, var(--accent), var(--warm));transition:width .35s ease;}
+
+  /* Chat */
+  .chat{
+    flex:1;
+    overflow-y:auto;
+    padding:18px 14px 10px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 100%);
+  }
+  .row{display:flex;gap:8px;max-width:92%;}
+  .row.bot{align-self:flex-start;}
+  .row.user{align-self:flex-end;flex-direction:row-reverse;}
+  .row .mini-avatar{
+    width:24px;height:24px;border-radius:50%;flex-shrink:0;margin-top:auto;
+    background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-size:12px;
+  }
+  .bubble{
+    padding:10px 13px;
+    border-radius:var(--radius);
+    font-size:14.5px;
+    line-height:1.45;
+    white-space:pre-wrap;
+    box-shadow:var(--shadow);
+    animation:pop .18s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(4px) scale(.98);}to{opacity:1;transform:none;}}
+  .row.bot .bubble{
+    background:var(--bubble-bot);
+    border:1px solid var(--border);
+    border-bottom-left-radius:5px;
+    color:var(--text);
+  }
+  .row.user .bubble{
+    background:var(--bubble-user);
+    color:var(--bubble-user-text);
+    border-bottom-right-radius:5px;
+  }
+  .timestamp{
+    font-size:10.5px;
+    color:var(--text-muted);
+    margin-top:3px;
+    display:block;
+  }
+  .row.user .timestamp{text-align:right;}
+
+  .typing{
+    align-self:flex-start;
+    display:flex;
+    gap:4px;
+    padding:12px 14px;
+    background:var(--bubble-bot);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    border-bottom-left-radius:5px;
+    box-shadow:var(--shadow);
+  }
+  .typing span{
+    width:6px;height:6px;border-radius:50%;background:var(--text-muted);
+    animation:blink 1.1s infinite ease-in-out;
+  }
+  .typing span:nth-child(2){animation-delay:.15s;}
+  .typing span:nth-child(3){animation-delay:.3s;}
+  @keyframes blink{0%,80%,100%{opacity:.25;transform:scale(.85);}40%{opacity:1;transform:scale(1);}}
+
+  /* Doc card */
+  .doc-card{
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    border-radius:12px;
+    padding:12px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin-top:8px;
+    cursor:pointer;
+  }
+  .doc-icon{
+    width:38px;height:38px;border-radius:9px;
+    background:var(--accent);color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;
+  }
+  .doc-info{min-width:0;}
+  .doc-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .doc-sub{font-size:11.5px;color:var(--text-muted);}
+  pre.tz{
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size:12px;
+    line-height:1.55;
+    white-space:pre-wrap;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 12px;
+    margin:8px 0 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Composer */
+  .composer{
+    border-top:1px solid var(--border);
+    background:var(--surface);
+    padding:12px 12px 14px;
+    flex-shrink:0;
+  }
+  .quick-replies{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .chip{
+    border:1px solid var(--accent);
+    color:var(--accent);
+    background:var(--accent-soft);
+    padding:9px 14px;
+    border-radius:20px;
+    font-size:13.5px;
+    cursor:pointer;
+    line-height:1.2;
+    transition:transform .08s ease, background .15s ease;
+  }
+  .chip:hover{background:var(--accent);color:var(--accent-ink);}
+  .chip:active{transform:scale(.97);}
+  .chip.selected{background:var(--accent);color:var(--accent-ink);}
+  .chip.ghost{border-color:var(--border);color:var(--text-muted);background:transparent;}
+  .chip.confirm{border-color:var(--warm);color:var(--warm);background:var(--warm-soft);}
+  .chip.confirm:hover{background:var(--warm);color:#fff;}
+
+  .text-row{display:flex;gap:8px;align-items:center;}
+  .text-row input{
+    flex:1;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text);
+    padding:11px 14px;
+    border-radius:22px;
+    font-size:14.5px;
+    outline:none;
+  }
+  .text-row input:focus{border-color:var(--accent);}
+  .send-btn{
+    width:40px;height:40px;border-radius:50%;flex-shrink:0;
+    background:var(--accent);color:var(--accent-ink);border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:16px;
+  }
+  .send-btn:disabled{opacity:.4;cursor:default;}
+  .hint{font-size:11.5px;color:var(--text-muted);margin-top:8px;text-align:center;}
+  .restart-row{display:flex;justify-content:center;}
+  .restart-btn{
+    border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+    padding:10px 18px;border-radius:20px;font-size:13.5px;cursor:pointer;
+  }
+  .restart-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="avatar">🚪</div>
+    <div class="header-meta">
+      <div class="header-title">ДверьБот · Соц.проекты</div>
+      <div class="header-sub" id="headerSub">печатает…</div>
+    </div>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" title="Сменить тему" aria-label="Сменить тему">◐</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="composer">
+    <div id="quickReplies" class="quick-replies" style="display:none;"></div>
+    <div id="textRow" class="text-row" style="display:none;">
+      <input id="textInput" type="text" placeholder="Введите ответ…" autocomplete="off">
+      <button class="send-btn" id="sendBtn" aria-label="Отправить">➤</button>
+    </div>
+    <div id="restartRow" class="restart-row" style="display:none;">
+      <button class="restart-btn" id="restartBtn">↺ Оформить новую заявку</button>
+    </div>
+    <div class="hint" id="hint">Это тестовый прототип бота. В Telegram диалог будет идентичным.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- theme ----------
+  var root = document.documentElement;
+  var toggle = document.getElementById('themeToggle');
+  toggle.addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    toggle.textContent = next === 'dark' ? '☀' : '◐';
+  });
+
+  // ---------- data ----------
+  var state = {};
+  var order = 'ДВ-' + Math.floor(1000 + Math.random()*9000);
+
+  function t(fn){ return typeof fn === 'function' ? fn(state) : fn; }
+
+  var steps = [
+    { id:'org', type:'text',
+      bot:'Здравствуйте! Я помогу составить техническое задание на поставку межкомнатных дверей для вашего социального объекта.\n\nКак называется организация или объект? Например: «Детский сад №14» или «Городская поликлиника №3».',
+      placeholder:'Название организации / объекта' },
+    { id:'objectType', type:'choice',
+      bot:'Какой это тип учреждения?',
+      options:['Детский сад','Школа','Поликлиника / больница','Дом культуры / соц. центр','Приют / интернат','Другое'] },
+    { id:'address', type:'text',
+      bot:'Укажите адрес объекта — город, улица, дом:',
+      placeholder:'Адрес объекта' },
+    { id:'contact', type:'text',
+      bot:'Контактное лицо: ФИО и должность ответственного за заказ:',
+      placeholder:'ФИО, должность' },
+    { id:'phone', type:'text',
+      bot:'Телефон и/или e-mail для связи:',
+      placeholder:'Телефон / e-mail' },
+    { id:'count', type:'text',
+      bot:'Сколько дверных проёмов нужно оснастить? Укажите количество.',
+      placeholder:'Например: 24' },
+    { id:'sizeMode', type:'choice',
+      bot:'Размеры проёмов стандартные?',
+      options:['Да, стандартные','Нет, нестандартные — укажу сам','Нужен выезд замерщика'] },
+    { id:'sizeDetails', type:'text',
+      bot: function(s){
+        if (s.sizeMode === 'Да, стандартные') return 'Укажите типоразмеры (высота×ширина) и количество по каждому. Например: 2000×800 — 15 шт, 2000×900 — 6 шт, 2000×600 — 3 шт';
+        if (s.sizeMode === 'Нужен выезд замерщика') return 'Хорошо, точные размеры снимет замерщик перед производством. Если есть примерные габариты проёмов — укажите, если нет — напишите «нет».';
+        return 'Укажите высоту×ширину для каждого нестандартного проёма (или сгруппируйте одинаковые).';
+      },
+      placeholder:'Например: 2000×800 — 15 шт' },
+    { id:'construction', type:'choice',
+      bot:'Какая конструкция дверей нужна?',
+      options:['Распашная одностворчатая','Распашная двустворчатая','Раздвижная (купе)','Маятниковая (мед./соц. учреждения)','Противопожарная распашная'] },
+    { id:'openSide', type:'choice',
+      bot:'Направление открывания полотна:',
+      options:['Левое открывание','Правое открывание','Определит монтажник на месте'] },
+    { id:'material', type:'choice',
+      bot:'Материал дверного полотна:',
+      options:['МДФ ламинированный','МДФ под эмаль (окрашенное)','Массив дерева','Металл (техническая дверь)','ПВХ влагостойкая'] },
+    { id:'finish', type:'choice',
+      bot:'Тип покрытия / облицовки полотна:',
+      options:['Экошпон','ПВХ-плёнка (CPL)','Эмаль глянец/мат','Натуральный шпон','Ламинат HPL'] },
+    { id:'color', type:'text',
+      bot:'Укажите желаемый цвет или декор — например «Белый», «Дуб сонома», «Венге», «Ясень белый», либо код RAL:',
+      placeholder:'Цвет / декор' },
+    { id:'glazing', type:'choice',
+      bot:'Остекление дверного полотна:',
+      options:['Глухое полотно (без стекла)','Остекление матовое','Остекление прозрачное','Остекление армированное (противоударное)'] },
+    { id:'specialReq', type:'multichoice',
+      bot:'Есть ли особые требования по назначению объекта? Можно выбрать несколько пунктов.',
+      options:['Противопожарные (EI 30 / EI 60)','Влагостойкость (санузлы, мед. кабинеты)','Антибактериальное покрытие','Повышенная звукоизоляция','Антивандальное исполнение','Доступность для МГН (широкий проём, без порога)','Особых требований нет'] },
+    { id:'hardware', type:'multichoice',
+      bot:'Какая фурнитура и комплектация нужна? Можно выбрать несколько.',
+      options:['Ручка-защёлка (стандарт)','Усиленный замок','Доводчик двери','Ручки антипаника (эвакуационный выход)','Устройство самозакрывания (мед.)','Без спецфурнитуры'] },
+    { id:'threshold', type:'choice',
+      bot:'Порог в дверном проёме:',
+      options:['С порогом','Без порога (для МГН)','На усмотрение поставщика'] },
+    { id:'installation', type:'choice',
+      bot:'Нужен монтаж?',
+      options:['Монтаж «под ключ»','Только доставка','Демонтаж старых дверей + монтаж новых'] },
+    { id:'deadline', type:'choice',
+      bot:'Желаемые сроки поставки и монтажа:',
+      options:['Срочно, до 2 недель','До 1 месяца','До 2 месяцев','Сроки не критичны'] },
+    { id:'budget', type:'text',
+      bot:'Ориентировочный бюджет проекта? Если не готовы озвучить — напишите «не ограничен» или «пропустить».',
+      placeholder:'Бюджет' },
+    { id:'comments', type:'text',
+      bot:'Остались дополнительные пожелания или комментарии к заказу? Если нет — напишите «нет».',
+      placeholder:'Комментарий' }
+  ];
+
+  var idx = 0;
+  var chat = document.getElementById('chat');
+  var quickReplies = document.getElementById('quickReplies');
+  var textRow = document.getElementById('textRow');
+  var textInput = document.getElementById('textInput');
+  var sendBtn = document.getElementById('sendBtn');
+  var restartRow = document.getElementById('restartRow');
+  var restartBtn = document.getElementById('restartBtn');
+  var progressFill = document.getElementById('progressFill');
+  var headerSub = document.getElementById('headerSub');
+  var multiSelection = [];
+
+  function now(){
+    var d = new Date();
+    var h = String(d.getHours()).padStart(2,'0');
+    var m = String(d.getMinutes()).padStart(2,'0');
+    return h+':'+m;
+  }
+
+  function scrollDown(){
+    requestAnimationFrame(function(){ chat.scrollTop = chat.scrollHeight; });
+  }
+
+  function addBubble(role, text, opts){
+    opts = opts || {};
+    var row = document.createElement('div');
+    row.className = 'row ' + role;
+    if(role === 'bot'){
+      var av = document.createElement('div');
+      av.className = 'mini-avatar';
+      av.textContent = '🚪';
+      row.appendChild(av);
+    }
+    var wrap = document.createElement('div');
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    if (opts.html) bubble.innerHTML = opts.html; else bubble.textContent = text;
+    wrap.appendChild(bubble);
+    var ts = document.createElement('span');
+    ts.className = 'timestamp';
+    ts.textContent = now();
+    wrap.appendChild(ts);
+    row.appendChild(wrap);
+    chat.appendChild(row);
+    scrollDown();
+    return bubble;
+  }
+
+  function showTyping(cb, delay){
+    headerSub.textContent = 'печатает…';
+    var t = document.createElement('div');
+    t.className = 'typing';
+    t.innerHTML = '<span></span><span></span><span></span>';
+    chat.appendChild(t);
+    scrollDown();
+    setTimeout(function(){
+      t.remove();
+      headerSub.textContent = 'онлайн';
+      cb();
+    }, delay || 500);
+  }
+
+  function setProgress(){
+    var pct = Math.min(100, Math.round((idx/steps.length)*100));
+    progressFill.style.width = pct + '%';
+  }
+
+  function clearComposer(){
+    quickReplies.style.display = 'none';
+    quickReplies.innerHTML = '';
+    textRow.style.display = 'none';
+    restartRow.style.display = 'none';
+    textInput.value = '';
+    multiSelection = [];
+  }
+
+  function renderStep(){
+    setProgress();
+    if (idx >= steps.length){
+      finish();
+      return;
+    }
+    var step = steps[idx];
+    showTyping(function(){
+      addBubble('bot', t(step.bot));
+      clearComposer();
+      if (step.type === 'choice'){
+        renderChoices(step);
+      } else if (step.type === 'multichoice'){
+        renderMultiChoices(step);
+      } else {
+        renderTextInput(step);
+      }
+    }, 420 + Math.random()*380);
+  }
+
+  function renderChoices(step){
+    quickReplies.style.display = 'flex';
+    step.options.forEach(function(opt){
+      var chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.textContent = opt;
+      chip.addEventListener('click', function(){
+        answer(step, opt);
+      });
+      quickReplies.appendChild(chip);
+    });
+  }
+
+  function renderMultiChoices(step){
+    quickReplies.style.display = 'flex';
+    step.options.forEach(function(opt){
+      var chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.textContent = opt;
+      chip.addEventListener('click', function(){
+        var i = multiSelection.indexOf(opt);
+        if (i === -1){ multiSelection.push(opt); chip.classList.add('selected'); }
+        else { multiSelection.splice(i,1); chip.classList.remove('selected'); }
+      });
+      quickReplies.appendChild(chip);
+    });
+    var confirm = document.createElement('button');
+    confirm.className = 'chip confirm';
+    confirm.textContent = 'Готово ✓';
+    confirm.addEventListener('click', function(){
+      var chosen = multiSelection.length ? multiSelection.slice() : ['—'];
+      answer(step, chosen.join(', '));
+    });
+    quickReplies.appendChild(confirm);
+  }
+
+  function renderTextInput(step){
+    textRow.style.display = 'flex';
+    textInput.placeholder = step.placeholder || 'Введите ответ…';
+    textInput.focus();
+    function submit(){
+      var val = textInput.value.trim();
+      if (!val) return;
+      answer(step, val);
+    }
+    sendBtn.onclick = submit;
+    textInput.onkeydown = function(e){ if (e.key === 'Enter') submit(); };
+  }
+
+  function answer(step, value){
+    state[step.id] = value;
+    addBubble('user', value);
+    clearComposer();
+    idx++;
+    renderStep();
+  }
+
+  function finish(){
+    headerSub.textContent = 'онлайн';
+    showTyping(function(){
+      addBubble('bot', 'Спасибо! Я собрал все данные и сформировал техническое задание на поставку дверей. Документ готов ниже — можно скачать и приложить к заявке.');
+      var tzText = buildTZ();
+      var card = document.getElementById('chat');
+      var row = document.createElement('div');
+      row.className = 'row bot';
+      var av = document.createElement('div'); av.className = 'mini-avatar'; av.textContent = '🚪';
+      row.appendChild(av);
+      var wrap = document.createElement('div');
+      var bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.style.maxWidth = '320px';
+
+      var docCard = document.createElement('div');
+      docCard.className = 'doc-card';
+      docCard.innerHTML = '<div class="doc-icon">📄</div>' +
+        '<div class="doc-info"><div class="doc-name">ТЗ_Двери_'+order+'.txt</div>' +
+        '<div class="doc-sub">Нажмите, чтобы скачать</div></div>';
+      docCard.addEventListener('click', function(){ downloadTZ(tzText); });
+
+      var pre = document.createElement('pre');
+      pre.className = 'tz';
+      pre.textContent = tzText;
+
+      bubble.appendChild(docCard);
+      bubble.appendChild(pre);
+      wrap.appendChild(bubble);
+      var ts = document.createElement('span'); ts.className='timestamp'; ts.textContent = now();
+      wrap.appendChild(ts);
+      row.appendChild(wrap);
+      card.appendChild(row);
+      scrollDown();
+
+      restartRow.style.display = 'flex';
+      progressFill.style.width = '100%';
+    }, 700);
+  }
+
+  function buildTZ(){
+    var s = state;
+    var d = new Date();
+    var dateStr = String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + d.getFullYear();
+    var lines = [];
+    lines.push('ТЕХНИЧЕСКОЕ ЗАДАНИЕ');
+    lines.push('на поставку и монтаж межкомнатных дверей');
+    lines.push('№ ' + order + ' от ' + dateStr);
+    lines.push('');
+    lines.push('1. ЗАКАЗЧИК');
+    lines.push('Объект:            ' + s.org + ' (' + s.objectType + ')');
+    lines.push('Адрес объекта:     ' + s.address);
+    lines.push('Контактное лицо:   ' + s.contact);
+    lines.push('Телефон / e-mail:  ' + s.phone);
+    lines.push('');
+    lines.push('2. ОБЪЁМ ПОСТАВКИ');
+    lines.push('Количество проёмов: ' + s.count);
+    lines.push('Размеры проёмов:    ' + s.sizeMode);
+    lines.push('Детали по размерам: ' + s.sizeDetails);
+    lines.push('');
+    lines.push('3. КОНСТРУКЦИЯ');
+    lines.push('Тип конструкции:    ' + s.construction);
+    lines.push('Открывание:         ' + s.openSide);
+    lines.push('Порог:              ' + s.threshold);
+    lines.push('');
+    lines.push('4. МАТЕРИАЛ И ОТДЕЛКА');
+    lines.push('Материал полотна:   ' + s.material);
+    lines.push('Тип покрытия:       ' + s.finish);
+    lines.push('Цвет / декор:       ' + s.color);
+    lines.push('Остекление:         ' + s.glazing);
+    lines.push('');
+    lines.push('5. ЭКСПЛУАТАЦИОННЫЕ ТРЕБОВАНИЯ');
+    lines.push(String(s.specialReq).split(', ').map(function(x){return '  • ' + x;}).join('\n'));
+    lines.push('');
+    lines.push('6. ФУРНИТУРА И КОМПЛЕКТАЦИЯ');
+    lines.push(String(s.hardware).split(', ').map(function(x){return '  • ' + x;}).join('\n'));
+    lines.push('');
+    lines.push('7. МОНТАЖ И СРОКИ');
+    lines.push('Монтаж:             ' + s.installation);
+    lines.push('Желаемые сроки:     ' + s.deadline);
+    lines.push('');
+    lines.push('8. БЮДЖЕТ');
+    lines.push('Ориентировочно:     ' + s.budget);
+    lines.push('');
+    lines.push('9. ДОПОЛНИТЕЛЬНО');
+    lines.push(s.comments);
+    lines.push('');
+    lines.push('—');
+    lines.push('Документ сформирован автоматически ботом заказа дверей для социальных проектов.');
+    return lines.join('\n');
+  }
+
+  function downloadTZ(text){
+    var blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'TZ_Dveri_' + order + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  restartBtn.addEventListener('click', function(){
+    state = {};
+    order = 'ДВ-' + Math.floor(1000 + Math.random()*9000);
+    idx = 0;
+    chat.innerHTML = '';
+    clearComposer();
+    renderStep();
+  });
+
+  renderStep();
+})();
+</script>
+</body>
+</html>
