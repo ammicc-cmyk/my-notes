@@ -1,0 +1,165 @@
+:root {
+  --bg: #0b0f14;
+  --panel: #121820;
+  --panel-border: #1e2731;
+  --text: #e6edf3;
+  --muted: #8b98a5;
+  --accent: #4da3ff;
+  --sun: #ffcf5c;
+  --moon: #cfd8e3;
+  --mw: #a58bff;
+  --good: #4caf50;
+  --fair: #d9a441;
+  --poor: #e05a4f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--panel-border);
+  flex-wrap: wrap;
+}
+.topbar h1 { font-size: 1.1rem; margin: 0; margin-right: 8px; white-space: nowrap; }
+
+.search-form { display: flex; gap: 6px; flex: 1; min-width: 180px; }
+.search-form input {
+  flex: 1; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--panel-border);
+  background: var(--bg); color: var(--text);
+}
+
+button {
+  padding: 6px 12px; border-radius: 6px; border: 1px solid var(--panel-border);
+  background: var(--panel); color: var(--text); cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+
+.status-bar { padding: 6px 16px; color: var(--muted); font-size: 0.85rem; min-height: 1.2em; }
+
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 14px;
+  padding: 14px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 14px;
+}
+.panel h2 { font-size: 1rem; margin: 0 0 10px; }
+.panel h3 { font-size: 0.9rem; margin: 14px 0 6px; color: var(--muted); }
+
+.map-panel { grid-column: span 2; }
+#map { height: 360px; border-radius: 8px; }
+.map-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+.current-location { font-size: 0.85rem; color: var(--muted); flex: 1; }
+.lp-label { font-size: 0.85rem; display: flex; align-items: center; gap: 4px; }
+
+#compass-wrap { display: flex; justify-content: center; }
+#compass { width: 100%; max-width: 360px; aspect-ratio: 1; }
+.moon-phase { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; margin-top: 8px; align-items: center; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+
+.time-controls { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.time-controls input[type="range"] { flex: 1; }
+
+.row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed var(--panel-border); font-size: 0.88rem; }
+.row .label { color: var(--muted); }
+
+.timeline { position: relative; margin-top: 6px; }
+.tl-row { display: flex; height: 22px; border-radius: 4px; overflow: hidden; }
+.tl-row-thin { height: 8px; margin-top: 3px; }
+.tl-seg { flex: 1; }
+.tl-day { background: #6fb2e8; }
+.tl-civil { background: #4a6fa5; }
+.tl-nautical { background: #2c3f66; }
+.tl-astro-twilight { background: #1b2740; }
+.tl-night { background: #05070c; }
+.tl-moon-up { background: var(--moon); }
+.tl-gc-up { background: var(--mw); }
+.tl-empty { background: transparent; }
+.tl-now {
+  display: none; position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--accent);
+}
+.timeline-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
+.timeline-legend .swatch { border-radius: 2px; }
+
+.forecast-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.forecast-card {
+  display: flex; flex-direction: column; gap: 2px; text-align: left; font-size: 0.78rem;
+  border-left: 4px solid var(--muted);
+}
+.forecast-card.q-good { border-left-color: var(--good); }
+.forecast-card.q-fair { border-left-color: var(--fair); }
+.forecast-card.q-poor { border-left-color: var(--poor); }
+.forecast-card.q-na { border-left-color: var(--muted); }
+.fc-date { font-weight: 600; }
+.fc-quality { color: var(--muted); }
+
+.saved-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.saved-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.spot-goto { flex: 1; text-align: left; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.78rem; }
+
+.footer { padding: 14px 16px; color: var(--muted); font-size: 0.75rem; text-align: center; }
+.footer a { color: var(--accent); }
+
+/* SVG compass */
+.ring { fill: none; stroke: #2a3441; stroke-width: 1; }
+.ring-horizon { stroke: #445267; stroke-width: 1.5; }
+.ring-label { fill: var(--muted); font-size: 8px; }
+.tick { stroke: #445267; stroke-width: 1; }
+.cardinal { fill: var(--text); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.az-label { fill: var(--muted); font-size: 8px; text-anchor: middle; }
+.zenith-dot { fill: var(--muted); }
+.body-line { stroke-width: 1.5; opacity: 0.9; }
+.body-line.below { stroke-dasharray: 3 3; opacity: 0.35; }
+.body-dot { stroke-width: 2; }
+.body-dot.below { stroke-dasharray: 2 2; }
+.body-label { font-size: 9px; text-anchor: middle; }
+
+/* ---- Night-vision (red) mode ----
+   Astrophotographers preserve dark adaptation by avoiding white/blue light.
+   Swap the whole palette to shades of red/black and desaturate the map. */
+body.night-mode {
+  --bg: #0a0000;
+  --panel: #1a0303;
+  --panel-border: #3a0a0a;
+  --text: #ff4d3d;
+  --muted: #a33;
+  --accent: #ff4d3d;
+  --sun: #ff8a75;
+  --moon: #ff6a55;
+  --mw: #ff9c8a;
+  --good: #ff6a55;
+  --fair: #d9503f;
+  --poor: #7a1f16;
+}
+body.night-mode #map {
+  filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(6) brightness(0.55);
+}
+body.night-mode .tl-day,
+body.night-mode .tl-civil,
+body.night-mode .tl-nautical,
+body.night-mode .tl-astro-twilight,
+body.night-mode .tl-night {
+  filter: grayscale(1) sepia(1) hue-rotate(-50deg) saturate(4);
+}
