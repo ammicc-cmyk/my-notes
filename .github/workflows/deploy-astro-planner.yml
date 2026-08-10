@@ -1,0 +1,39 @@
+name: Deploy Astro Site Planner to Pages
+
+# Publishes the astro-photo-planner/ folder as a static site via GitHub
+# Pages so it has a stable HTTPS URL (needed for geolocation on mobile
+# browsers, which refuse it over plain-HTTP LAN addresses).
+#
+# One-time manual step required before this works: in the repo's
+# Settings -> Pages, set "Build and deployment: Source" to
+# "GitHub Actions". After that, every push here re-deploys automatically.
+
+on:
+  push:
+    branches: [claude/astrophotography-app-idea-siwx50]
+    paths: ['astro-photo-planner/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: astro-photo-planner
+      - id: deployment
+        uses: actions/deploy-pages@v4
