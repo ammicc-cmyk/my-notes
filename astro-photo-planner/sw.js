@@ -3,7 +3,7 @@
 // time-sensitive.
 'use strict';
 
-const CACHE_NAME = 'astro-planner-shell-v1';
+const CACHE_NAME = 'astro-planner-shell-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -42,7 +42,18 @@ self.addEventListener('fetch', (event) => {
   const isSameOrigin = url.origin === self.location.origin;
   if (!isSameOrigin) return; // let network APIs (weather, tiles, geocoding) pass through untouched
 
+  // Network-first: always prefer the latest deployed code when online, and
+  // only fall back to the cached copy if the network request fails. A
+  // cache-first strategy here would keep serving whatever was cached on
+  // first install even after the app code changes, since this file's own
+  // bytes are the only thing that makes the browser re-check for updates.
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request)),
+    fetch(event.request)
+      .then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return response;
+      })
+      .catch(() => caches.match(event.request)),
   );
 });
