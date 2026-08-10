@@ -35,25 +35,22 @@
         <button id="save-spot-btn" type="button">☆ Save this spot</button>
       </div>
       <div id="lp-note" class="muted small"></div>
-    </section>
-
-    <section class="panel compass-panel">
-      <h2>Sky Dome — <span id="time-label">—</span></h2>
-      <div id="compass-wrap">
-        <svg id="compass" role="img" aria-label="Sky dome compass"></svg>
-      </div>
-      <div id="moon-phase" class="moon-phase">—</div>
       <div class="legend">
         <span><i class="swatch" style="background:var(--sun)"></i>Sun</span>
         <span><i class="swatch" style="background:var(--moon)"></i>Moon</span>
         <span><i class="swatch" style="background:var(--mw)"></i>Galactic Core</span>
-        <span class="muted">Center = zenith · edge = horizon</span>
+        <span class="muted">Compass on map: center = zenith · edge = horizon</span>
       </div>
+    </section>
+
+    <section class="panel compass-panel">
+      <h2>Sky Preview — <span id="time-label">—</span></h2>
+      <div id="moon-phase" class="moon-phase">—</div>
       <div class="time-controls">
-        <input type="range" id="time-slider" min="0" max="168" step="1" value="0">
+        <input type="range" id="time-slider" min="0" max="10080" step="15" value="0">
         <button id="now-btn" type="button">Now</button>
       </div>
-      <div class="muted small">Drag to preview the sky up to 7 days ahead.</div>
+      <div class="muted small">Drag in 15-minute steps to preview the sky up to 7 days ahead — the compass circle on the map updates live.</div>
     </section>
 
     <section class="panel times-panel">

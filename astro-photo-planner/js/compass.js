@@ -31,6 +31,9 @@ const SkyCompass = (() => {
     svg.setAttribute('width', '100%');
     svg.setAttribute('height', '100%');
 
+    // Translucent backdrop so the compass stays legible over map tiles of any color.
+    svg.appendChild(svgEl('circle', { cx, cy, r: R * 1.22, class: 'compass-backdrop' }));
+
     // Altitude rings (0/30/60/90)
     [0, 30, 60, 90].forEach((alt) => {
       const rf = radiusFracForAltitude(alt);

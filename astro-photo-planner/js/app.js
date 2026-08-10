@@ -6,7 +6,7 @@
   const state = {
     location: { lat: 20, lon: 0, label: 'No location selected yet' },
     hasRealLocation: false,
-    offsetHours: 0, // hours from "now" (page-load time), drives the time slider
+    offsetMinutes: 0, // minutes from "now" (page-load time), drives the time slider
     baseTime: new Date(),
     weather: null,
     observer: null,
@@ -22,7 +22,7 @@
     return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
   }
   function selectedTime() {
-    return new Date(state.baseTime.getTime() + state.offsetHours * 3600000);
+    return new Date(state.baseTime.getTime() + state.offsetMinutes * 60000);
   }
 
   // ---- Compass + tables -----------------------------------------------
@@ -41,7 +41,7 @@
         name: p.name, symbol: p.name.slice(0, 2), color: p.color, azimuth: p.azimuth, altitude: p.altitude,
       })),
     ];
-    SkyCompass.render($('#compass'), { bodies, size: 340 });
+    SkyCompass.render(MapView.getCompassSvgElement(), { bodies, size: 340 });
 
     $('#time-label').textContent = `${fmtDate(t)} • ${fmtTime(t)}`;
     $('#moon-phase').textContent = `${pos.moon.phaseName} (${Math.round(pos.moon.illumination * 100)}% illuminated)`;
@@ -192,8 +192,8 @@
         dayStart.setDate(dayStart.getDate() + i);
         const { start, end } = nightWindowFor(dayStart);
         const mid = start && end ? new Date((start.getTime() + end.getTime()) / 2) : dayStart;
-        state.offsetHours = Math.round((mid - state.baseTime) / 3600000);
-        $('#time-slider').value = state.offsetHours;
+        state.offsetMinutes = Math.round((mid - state.baseTime) / 60000);
+        $('#time-slider').value = state.offsetMinutes;
         recompute();
       });
     });
@@ -311,12 +311,12 @@
 
     const slider = $('#time-slider');
     slider.addEventListener('input', () => {
-      state.offsetHours = Number(slider.value);
+      state.offsetMinutes = Number(slider.value);
       recompute();
     });
     $('#now-btn').addEventListener('click', () => {
       state.baseTime = new Date();
-      state.offsetHours = 0;
+      state.offsetMinutes = 0;
       slider.value = 0;
       recompute();
     });

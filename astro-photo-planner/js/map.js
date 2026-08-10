@@ -10,6 +10,7 @@ const LIGHT_POLLUTION_TILE_URL = null; // e.g. 'https://your-host/lp-tiles/{z}/{
 
 const MapView = (() => {
   let map, marker, lpLayer;
+  let compassOverlayEl, compassSvgEl;
   let onLocationChange = () => {};
 
   function init(containerId, initial, onChange) {
@@ -26,6 +27,7 @@ const MapView = (() => {
       const { lat, lng } = marker.getLatLng();
       onLocationChange({ lat, lon: lng, label: 'Dropped pin' });
     });
+    marker.on('drag', positionCompassOverlay);
 
     map.on('click', (e) => {
       setLocation(e.latlng.lat, e.latlng.lng, 'Selected on map');
@@ -35,12 +37,52 @@ const MapView = (() => {
       lpLayer = L.tileLayer(LIGHT_POLLUTION_TILE_URL, { opacity: 0.55, maxZoom: 18 });
     }
 
+    initCompassOverlay();
+
     return map;
+  }
+
+  // The sky-dome compass is a fixed-pixel-size widget glued to the marker's
+  // screen position — it doesn't scale with zoom like a geographic overlay
+  // would, since azimuth/altitude aren't map coordinates.
+  function initCompassOverlay() {
+    compassOverlayEl = document.createElement('div');
+    compassOverlayEl.className = 'map-compass-overlay';
+    compassSvgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    compassSvgEl.setAttribute('class', 'map-compass-svg');
+    compassOverlayEl.appendChild(compassSvgEl);
+    map.getContainer().appendChild(compassOverlayEl);
+
+    sizeCompassOverlay();
+    positionCompassOverlay();
+
+    map.on('move zoom', positionCompassOverlay);
+    map.on('resize', () => { sizeCompassOverlay(); positionCompassOverlay(); });
+  }
+
+  function sizeCompassOverlay() {
+    if (!compassOverlayEl) return;
+    const el = map.getContainer();
+    const dim = Math.max(150, Math.min(340, Math.min(el.clientWidth, el.clientHeight) * 0.8));
+    compassOverlayEl.style.width = `${dim}px`;
+    compassOverlayEl.style.height = `${dim}px`;
+  }
+
+  function positionCompassOverlay() {
+    if (!compassOverlayEl || !marker) return;
+    const pt = map.latLngToContainerPoint(marker.getLatLng());
+    compassOverlayEl.style.left = `${pt.x}px`;
+    compassOverlayEl.style.top = `${pt.y}px`;
+  }
+
+  function getCompassSvgElement() {
+    return compassSvgEl;
   }
 
   function setLocation(lat, lon, label) {
     marker.setLatLng([lat, lon]);
     map.panTo([lat, lon]);
+    positionCompassOverlay();
     onLocationChange({ lat, lon, label: label || 'Selected location' });
   }
 
@@ -82,5 +124,5 @@ const MapView = (() => {
     }));
   }
 
-  return { init, setLocation, toggleLightPollution, locateWithGPS, search };
+  return { init, setLocation, toggleLightPollution, locateWithGPS, search, getCompassSvgElement };
 })();
