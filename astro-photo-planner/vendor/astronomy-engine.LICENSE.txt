@@ -1,0 +1,3 @@
+Astronomy Engine (https://github.com/cosinekitty/astronomy)
+Copyright (c) 2019-2023 Don Cross <cosinekitty@gmail.com>
+Licensed under the MIT License. See the project repository for full text.

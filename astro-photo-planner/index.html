@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Astro Site Planner</title>
+  <meta name="description" content="Plan astrophotography sessions: sun/moon/Milky Way position, twilight times, cloud cover and seeing forecast on a map of your site.">
+  <meta name="theme-color" content="#0b0f14">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Astro Site Planner</h1>
+    <form id="search-form" class="search-form">
+      <input id="search-input" type="text" placeholder="Search a place…" autocomplete="off">
+      <button type="submit">Search</button>
+    </form>
+    <button id="gps-btn" type="button">📍 Use GPS</button>
+    <button id="night-toggle" type="button" aria-pressed="false">○ Night mode: OFF</button>
+  </header>
+
+  <div id="location-status" class="status-bar"></div>
+
+  <main class="layout">
+    <section class="panel map-panel">
+      <div id="map"></div>
+      <div class="map-controls">
+        <span id="current-location" class="current-location">No location selected yet</span>
+        <label class="lp-label">
+          <input type="checkbox" id="lp-toggle"> Light pollution overlay
+        </label>
+        <button id="save-spot-btn" type="button">☆ Save this spot</button>
+      </div>
+      <div id="lp-note" class="muted small"></div>
+    </section>
+
+    <section class="panel compass-panel">
+      <h2>Sky Dome — <span id="time-label">—</span></h2>
+      <div id="compass-wrap">
+        <svg id="compass" role="img" aria-label="Sky dome compass"></svg>
+      </div>
+      <div id="moon-phase" class="moon-phase">—</div>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--sun)"></i>Sun</span>
+        <span><i class="swatch" style="background:var(--moon)"></i>Moon</span>
+        <span><i class="swatch" style="background:var(--mw)"></i>Galactic Core</span>
+        <span class="muted">Center = zenith · edge = horizon</span>
+      </div>
+      <div class="time-controls">
+        <input type="range" id="time-slider" min="0" max="168" step="1" value="0">
+        <button id="now-btn" type="button">Now</button>
+      </div>
+      <div class="muted small">Drag to preview the sky up to 7 days ahead.</div>
+    </section>
+
+    <section class="panel times-panel">
+      <h2>Sun, Moon &amp; Night Times</h2>
+      <div id="sun-moon-times"></div>
+
+      <h3>Tonight's Timeline</h3>
+      <div class="timeline" id="timeline">
+        <div class="tl-row" id="timeline-sky"></div>
+        <div class="tl-row tl-row-thin" id="timeline-moon"></div>
+        <div class="tl-row tl-row-thin" id="timeline-gc"></div>
+        <div class="tl-now" id="timeline-now"></div>
+      </div>
+      <div class="timeline-legend">
+        <span><i class="swatch tl-day"></i>Day</span>
+        <span><i class="swatch tl-civil"></i>Civil</span>
+        <span><i class="swatch tl-nautical"></i>Nautical</span>
+        <span><i class="swatch tl-astro-twilight"></i>Astro twilight</span>
+        <span><i class="swatch tl-night"></i>Night</span>
+        <span><i class="swatch tl-moon-up"></i>Moon up</span>
+        <span><i class="swatch tl-gc-up"></i>Galactic core up</span>
+      </div>
+    </section>
+
+    <section class="panel forecast-panel">
+      <h2>7-Day Outlook</h2>
+      <div id="forecast-errors" class="muted small"></div>
+      <div id="forecast-cards" class="forecast-cards"></div>
+    </section>
+
+    <section class="panel spots-panel">
+      <h2>Saved Spots</h2>
+      <ul id="saved-list" class="saved-list"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors ·
+    Weather: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> ·
+    Astro conditions: <a href="http://www.7timer.info/doc.php?lang=en" target="_blank" rel="noopener">7Timer!</a> ·
+    Astronomy: <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a> (MIT) ·
+    Geocoding: <a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a>
+  </footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/astronomy.min.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/astro.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/compass.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
